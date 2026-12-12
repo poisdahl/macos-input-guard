@@ -73,15 +73,26 @@ cp "$project_dir/scripts/install.sh" "$test_output/scripts/"
 printf '%s\n' '#!/bin/sh' 'exit 42' >"$test_output/scripts/build.sh"
 chmod +x "$test_output/scripts/build.sh"
 ln -s "$test_output/build" "$test_output/alias"
-status=0
-INPUT_GUARD_BUILD_DIR="$test_output/build" INPUT_GUARD_INSTALL_DIR="$test_output/alias" \
-    "$test_output/scripts/install.sh" >"$test_output/install-result" 2>&1 || status=$?
-test "$status" -eq 1
-grep -q 'separate directories' "$test_output/install-result"
+expect_install_rejection() {
+    status=0
+    INPUT_GUARD_BUILD_DIR="$1" INPUT_GUARD_INSTALL_DIR="$2" \
+        "$test_output/scripts/install.sh" >"$test_output/install-result" 2>&1 || status=$?
+    test "$status" -eq 1
+    grep -q "$3" "$test_output/install-result"
+}
+expect_install_rejection "$test_output/build" "$test_output/alias" 'separate directories'
+expect_install_rejection "$test_output/build" "$test_output/build/missing/.." 'separate directories'
+expect_install_rejection "$test_output/bin/input-guard" "$test_output/bin" 'Refusing to install'
+expect_install_rejection "$test_output/out" "$test_output/out/input-guard" 'Refusing to build'
+
+mkdir "$test_output/linked"
+touch "$test_output/build/input-guard"
+ln "$test_output/build/input-guard" "$test_output/linked/input-guard"
+expect_install_rejection "$test_output/build" "$test_output/linked" 'separate directories'
 
 # Parse the suggested command as words only. Never start a trial.
 if ! /usr/bin/pgrep -u "$(id -u)" -x input-guard >/dev/null 2>&1; then
-    target="$test_output/Guard's tools"
+    target="$test_output/Øystein's tools"
     cp "$binary" "$test_output/build/input-guard"
     printf '%s\n' '#!/bin/sh' 'exit 0' >"$test_output/scripts/build.sh"
     INPUT_GUARD_BUILD_DIR="$test_output/build" INPUT_GUARD_INSTALL_DIR="$target" \
