@@ -7,11 +7,11 @@ is described in the [README](../README.md).
 
 ## Frosted overlay
 
-```sh
-input-guard preview 20             # Overlay only; input stays usable
-input-guard trial 20 --privacy     # Overlay and a timed input filter
-input-guard lock 60 --privacy      # Test code unlock with the overlay
-```
+Run these checks one at a time, waiting for each to finish.
+
+1. Preview the overlay with `input-guard preview 20`. Input stays usable.
+2. Try the overlay and timed input filter with `input-guard trial 20 --privacy`.
+3. Test code unlock with the overlay using `input-guard lock 60 --privacy`.
 
 The overlay uses a native AppKit material in a nonactivating, click-through panel
 on each detected display. It does not capture images or require Screen Recording

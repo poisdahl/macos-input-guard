@@ -10,6 +10,8 @@ trap 'rm -rf "$test_output"' EXIT HUP INT TERM
 "$binary" --help >"$test_output/help"
 "$binary" >"$test_output/default-help"
 cmp "$test_output/help" "$test_output/default-help"
+"$binary" help >"$test_output/named-help"
+cmp "$test_output/help" "$test_output/named-help"
 grep -q 'Default: unlimited' "$test_output/help"
 test "$("$binary" --version)" = 'input-guard 0.3.1'
 
@@ -25,6 +27,10 @@ expect_usage_error() {
 
 # All these paths exit before event-tap creation or any Keychain operation.
 expect_usage_error unknown
+expect_usage_error help extra
+expect_usage_error --help extra
+expect_usage_error --version extra
+expect_usage_error probe --help
 expect_usage_error lock 0
 expect_usage_error lock -1
 expect_usage_error lock 28801
@@ -52,13 +58,7 @@ expect_usage_error set-code extra
 expect_usage_error forget-code extra
 expect_usage_error set-code
 
-# A directory at the executable path must fail before any build or installation.
-mkdir -p "$test_output/install/input-guard"
-status=0
-INPUT_GUARD_INSTALL_DIR="$test_output/install" "$project_dir/scripts/install.sh" >"$test_output/install-result" 2>&1 || status=$?
-test "$status" -eq 1
-grep -q 'Refusing to install over a directory:' "$test_output/install-result"
-test -d "$test_output/install/input-guard"
+python3 "$project_dir/tests/install.py"
 
 /usr/bin/codesign --verify --strict "$binary"
 echo 'PASS: CLI validation and signature; no input blocking or Keychain access.'

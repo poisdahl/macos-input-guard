@@ -18,7 +18,7 @@ if ! /usr/bin/xcode-select -p >/dev/null 2>&1; then
     exit 1
 fi
 
-mkdir -p "$build_dir"
+mkdir -p "$build_dir/module-cache"
 /usr/bin/swiftc -O -swift-version 5 -target "$architecture-apple-macosx13.0" \
     -module-cache-path "$build_dir/module-cache" \
     "$project_dir"/src/*.swift -o "$build_dir/input-guard"
