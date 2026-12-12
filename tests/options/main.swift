@@ -12,7 +12,7 @@ for args in locks {
 }
 for args in [["lock", "60", "--no-lock-on-failure"], ["trial"], ["trial", "--privacy"],
              ["trial", "--no-lock-on-failure"], ["observe"], ["preview"], ["probe"],
-             ["set-code"], ["forget-code"], ["--version"], ["--help"], []] {
+             ["set-code"], ["forget-code"], ["--version"], ["--help"], ["help"], []] {
     precondition(!(try! GuardOptions(arguments: args)).lockOnFailure)
 }
 for args in [["lock", "--lock-on-failure"], ["trial", "--lock-on-failure"],
@@ -25,7 +25,8 @@ for args in [["lock", "--lock-on-failure", "--no-lock-on-failure"],
              ["lock", "--no-lock-on-failure", "--no-lock-on-failure"],
              ["trial", "--lock-on-failure", "--lock-on-failure"],
              ["lock", "--privacy", "--privacy"], ["probe", "--no-lock-on-failure"],
-             ["__worker", "lock"], ["__worker", "lock", "--no-lock-on-failure"]] {
+             ["__worker", "lock"], ["__worker", "lock", "--no-lock-on-failure"],
+             ["help", "extra"], ["--help", "extra"], ["--version", "extra"], ["probe", "--help"]] {
     do { _ = try GuardOptions(arguments: args); preconditionFailure("Accepted invalid options") }
     catch { }
 }

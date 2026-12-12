@@ -9,6 +9,11 @@ if [ -d "$install_dir/input-guard" ]; then
     echo "Refusing to install over a directory: $install_dir/input-guard" >&2
     exit 1
 fi
+mkdir -p "$build_dir"
+if [ "$build_dir" -ef "$install_dir" ] || [ "$build_dir/input-guard" -ef "$install_dir/input-guard" ]; then
+    echo 'Build and install must use separate directories and executable files.' >&2
+    exit 1
+fi
 if /usr/bin/pgrep -u "$(id -u)" -x input-guard >/dev/null 2>&1; then
     echo 'Stop your running input-guard process before installing an update.' >&2
     exit 1
@@ -26,4 +31,4 @@ if /usr/bin/pgrep -u "$(id -u)" -x input-guard >/dev/null 2>&1; then
 fi
 /bin/mv -f "$staged_binary" "$install_dir/input-guard"
 echo "Installed $install_dir/input-guard. No guard, login item or service was started."
-echo "First check compatibility with: $install_dir/input-guard trial 15"
+printf 'First check compatibility with: %q trial 15\n' "$install_dir/input-guard"

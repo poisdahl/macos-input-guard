@@ -23,6 +23,7 @@ struct GuardOptions {
         let disable = supplied.contains("--no-lock-on-failure")
         guard flags.allSatisfy({ flag in supplied.filter { $0 == flag }.count <= 1 }),
               !(enable && disable),
+              args.count <= 1 || !["help", "--help", "--version", "probe"].contains(mode),
               (!privacy && !enable && !disable) || ["lock", "trial"].contains(mode),
               !isSupervisedWorker || (enable && !disable) else { throw Invalid.options }
         lockOnFailure = enable || (mode == "lock" && !disable)

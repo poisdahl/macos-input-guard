@@ -24,8 +24,9 @@ Requires **macOS 13+**, Apple Command Line Tools or Xcode with **Swift 5.7+**,
 and Accessibility permission. Code unlock supports Apple's **US, ABC, Norwegian
 and Norwegian Extended QWERTY** layouts.
 
+If the developer tools are missing, run `xcode-select --install` first.
+
 ```sh
-xcode-select --install    # If Apple's developer tools are missing
 git clone https://github.com/poisdahl/macos-input-guard.git
 cd macos-input-guard
 ./scripts/install.sh
@@ -57,11 +58,13 @@ pipes. Do not reuse your macOS password or share your code.
 off, then release the final key. **No Enter.** Backspace corrects entry; other
 keys, modifiers or a gap over 10 seconds reset partial entry.
 
-```sh
-input-guard set-code       # Save or replace a code in the local macOS Keychain
-input-guard lock 3600      # Release automatically after one hour
-input-guard lock --privacy # Unlimited with optional screen frosting
-```
+Choose one command at a time.
+
+| Command | Effect |
+| --- | --- |
+| `input-guard set-code` | Save or replace a code in the local macOS Keychain. |
+| `input-guard lock 3600` | Release automatically after one hour. |
+| `input-guard lock --privacy` | Run without a time limit with screen frosting. |
 
 Keep recovery access from another device, such as SSH, for unlimited use.
 `forget-code` removes the saved code; changes affect future runs. Rebuilds may
