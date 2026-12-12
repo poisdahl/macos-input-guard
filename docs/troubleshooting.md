@@ -97,11 +97,14 @@ about `SecKeychainCopyDefault` deprecation is expected: this standalone CLI
 uses the file-based default Keychain rather than an entitlement-dependent app
 Keychain. This path should be rechecked on future macOS releases.
 
-For build automation, `INPUT_GUARD_BUILD_DIR` selects a build directory and
-`INPUT_GUARD_ARCH` selects `x86_64` or `arm64`. `INPUT_GUARD_INSTALL_DIR` selects
-an installation directory instead of `~/.local/bin`. These are filesystem/build
-options, not ways to supply a code. Cross-compilation does not prove input
-handling on that architecture.
+`INPUT_GUARD_BUILD_DIR` selects the output directory for standalone builds and
+tests. The installer ignores this setting. It builds and verifies a fresh
+executable in a private temporary directory inside `INPUT_GUARD_INSTALL_DIR`
+(default `~/.local/bin`), then renames it into place. An unsuccessful build
+or verification leaves the existing executable in place.
+
+`INPUT_GUARD_ARCH` selects `x86_64` or `arm64` for either build path.
+Cross-compilation does not prove input handling on that architecture.
 
 ## Exit status
 

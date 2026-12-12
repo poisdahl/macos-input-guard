@@ -58,52 +58,7 @@ expect_usage_error set-code extra
 expect_usage_error forget-code extra
 expect_usage_error set-code
 
-# A directory at the executable path must fail before any build or installation.
-mkdir -p "$test_output/install/input-guard"
-status=0
-INPUT_GUARD_INSTALL_DIR="$test_output/install" "$project_dir/scripts/install.sh" >"$test_output/install-result" 2>&1 || status=$?
-test "$status" -eq 1
-grep -q 'Refusing to install over a directory:' "$test_output/install-result"
-test -d "$test_output/install/input-guard"
-
-# Exercise the installer in a disposable tree. A build must never start when
-# its output directory is also the destination, even through a symlink.
-mkdir -p "$test_output/scripts" "$test_output/build"
-cp "$project_dir/scripts/install.sh" "$test_output/scripts/"
-printf '%s\n' '#!/bin/sh' 'exit 42' >"$test_output/scripts/build.sh"
-chmod +x "$test_output/scripts/build.sh"
-ln -s "$test_output/build" "$test_output/alias"
-expect_install_rejection() {
-    status=0
-    INPUT_GUARD_BUILD_DIR="$1" INPUT_GUARD_INSTALL_DIR="$2" \
-        "$test_output/scripts/install.sh" >"$test_output/install-result" 2>&1 || status=$?
-    test "$status" -eq 1
-    grep -q "$3" "$test_output/install-result"
-}
-expect_install_rejection "$test_output/build" "$test_output/alias" 'separate directories'
-expect_install_rejection "$test_output/build" "$test_output/build/missing/.." 'separate directories'
-expect_install_rejection "$test_output/bin/input-guard" "$test_output/bin" 'Refusing to install'
-expect_install_rejection "$test_output/out" "$test_output/out/input-guard" 'Refusing to build'
-
-mkdir "$test_output/linked"
-touch "$test_output/build/input-guard"
-ln "$test_output/build/input-guard" "$test_output/linked/input-guard"
-expect_install_rejection "$test_output/build" "$test_output/linked" 'separate directories'
-
-# Parse the suggested command as words only. Never start a trial.
-if ! /usr/bin/pgrep -u "$(id -u)" -x input-guard >/dev/null 2>&1; then
-    target="$test_output/Øystein's tools"
-    cp "$binary" "$test_output/build/input-guard"
-    printf '%s\n' '#!/bin/sh' 'exit 0' >"$test_output/scripts/build.sh"
-    INPUT_GUARD_BUILD_DIR="$test_output/build" INPUT_GUARD_INSTALL_DIR="$target" \
-        "$test_output/scripts/install.sh" >"$test_output/install-result"
-    cmp "$binary" "$target/input-guard"
-    suggestion=$(sed -n 's/^First check compatibility with: //p' "$test_output/install-result")
-    python3 - "$suggestion" "$target/input-guard" <<'PY'
-import shlex, sys
-assert shlex.split(sys.argv[1]) == [sys.argv[2], "trial", "15"]
-PY
-fi
+python3 "$project_dir/tests/install.py"
 
 /usr/bin/codesign --verify --strict "$binary"
 echo 'PASS: CLI validation and signature; no input blocking or Keychain access.'
